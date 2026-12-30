@@ -24,7 +24,7 @@ Actor → Flask API → PostgreSQL (DB) → Redis (Cache)
 ```bash
 # 1. 啟動服務（從 repo 根目錄開始）
 cd chapter_1/ghost-data
-docker-compose up -d --build
+docker compose up -d --build
 
 # 2. 等待 DB 初始化
 sleep 5
@@ -38,7 +38,7 @@ uv sync            # 首次或環境變動時
 uv run pytest chapter_1/ghost-data/testcase -v
 
 # 5. 結束後關閉服務
-cd chapter_1/ghost-data && docker-compose down
+cd chapter_1/ghost-data && docker compose down
 ```
 
 > 測試打的是 `http://localhost:5050`（見 `api/base_api.py`）,不是 `5000`。

@@ -120,14 +120,14 @@ uv sync
 
 # 2. 啟動某個情境的被測系統
 cd chapter_1/ghost-data
-docker-compose up -d --build
+docker compose up -d --build
 cd ../..
 
 # 3. 從 repo 根目錄跑測試（測試會 import 根目錄的 api/ 框架）
 uv run pytest -v
 
 # 4. 結束後關閉被測系統
-cd chapter_1/ghost-data && docker-compose down
+cd chapter_1/ghost-data && docker compose down
 ```
 
 > 測試一定要**從 repo 根目錄**跑,因為 `test_*.py` 會 `from api... import`,根目錄要在 import path 上。

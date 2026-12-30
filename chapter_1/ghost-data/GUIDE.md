@@ -20,7 +20,7 @@
 ```bash
 # 啟動系統
 cd chapter_1/ghost-data
-docker-compose up -d --build
+docker compose up -d --build
 sleep 5
 
 # 1. 讀取用戶資料（你平常做的 API 測試）
@@ -235,7 +235,7 @@ Test Case: 重置後 Cache 應該被清空
 
 ```bash
 # 進入 Redis 容器
-docker exec -it ghost-data_redis_1 redis-cli
+docker exec -it ghost-data-redis-1 redis-cli
 
 # 查看所有 key
 KEYS *
@@ -258,7 +258,7 @@ TTL profile:user_001
 
 ```bash
 # 進入 DB 容器
-docker exec -it ghost-data_db_1 psql -U sdet -d sdet_lab
+docker exec -it ghost-data-db-1 psql -U sdet -d sdet_lab
 
 # 查看所有用戶資料
 SELECT * FROM users;
@@ -293,7 +293,7 @@ UPDATE users SET bio = '被直接改的 Bio' WHERE user_id = 'user_001';
 
 ```bash
 # 殺掉 Redis（模擬 Cache 層整個掛掉）
-docker stop ghost-data_redis_1
+docker stop ghost-data-redis-1
 
 # 試試看 GET /profile/user_001 會怎樣
 curl http://localhost:5050/profile/user_001
@@ -304,7 +304,7 @@ curl -X PUT http://localhost:5050/profile/user_001 \
   -d '{"bio": "Redis 掛了的時候更新"}'
 
 # 把 Redis 救回來
-docker start ghost-data_redis_1
+docker start ghost-data-redis-1
 ```
 
 觀察到什麼行為？API 是直接 500 還是 graceful degradation？
