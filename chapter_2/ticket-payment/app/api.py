@@ -20,7 +20,7 @@ class EventIn(BaseModel):
 
 class OrderIn(BaseModel):
     event_id: str
-    qty: int = Field(gt=0, le=10)
+    qty: int = Field(strict=True, gt=0, le=10)  # strict：不自動轉型，否則 true 會變成買 1 張
 
 
 class PaymentEvent(BaseModel):
@@ -80,7 +80,8 @@ def create_order(body: OrderIn, idempotency_key: str = Header(), x_trace_id: str
         # 三件事要嘛全成功，要嘛全失敗
         dynamo.transact_write_items(TransactItems=[
             {"Put": {"TableName": TABLE, "ConditionExpression": "attribute_not_exists(pk)",
-                     "Item": {"pk": f"IDEM#{idempotency_key}", "order_id": order_id}}},
+                     "Item": {"pk": f"IDEM#{idempotency_key}", "order_id": order_id,
+                              "event_id": body.event_id, "qty": body.qty}}},
             {"Update": reserve},
             {"Put": {"TableName": TABLE, "Item": {"pk": f"ORDER#{order_id}", "status": "PENDING",
                                                   "qty": body.qty, "tickets_issued": 0}}},
@@ -90,6 +91,10 @@ def create_order(body: OrderIn, idempotency_key: str = Header(), x_trace_id: str
         if codes and codes[0] == "ConditionalCheckFailed":  # 同一把 key 重送：回傳原本那張單
             first = dynamo.get_item(TableName=TABLE, Key={"pk": f"IDEM#{idempotency_key}"},
                                     ConsistentRead=True)["Item"]
+            if (first["event_id"], int(first["qty"])) != (body.event_id, body.qty):
+                log("api", "WARN", "idempotency key reused with different content", x_trace_id,
+                    order_id=first["order_id"])
+                raise HTTPException(422, "idempotency key already used with different content") from exc
             log("api", "INFO", "idempotent replay", x_trace_id, order_id=first["order_id"])
             return _order(first["order_id"])
         if len(codes) > 1 and codes[1] == "ConditionalCheckFailed":
