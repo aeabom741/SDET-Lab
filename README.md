@@ -59,7 +59,7 @@ SDET-LAB/
 │       ├── compose.yml
 │       ├── app/                           ← 被測系統
 │       ├── env/                           ← 可重用的本機 AWS 模擬器
-│       ├── tests/  tests_seeded/          ← 回歸測試／本身有問題的測試
+│       ├── tests/  tests_seeded/          ← 自己寫的測試／本身有問題的測試
 │       └── triage/  evals/                ← 失敗分析（規則或 Claude）與評測題
 │
 ├── chapter_3/                             ← （尚未建立）
@@ -136,10 +136,10 @@ cd chapter_1/ghost-data && docker compose down
 
 ```bash
 cd chapter_2/ticket-payment
-python3 lab.py test    # 啟動環境 → 跑測試 → 收集證據 → 關閉
+python3 lab.py up      # 啟動環境並留著
 ```
 
-全部通過後，打開 [CASES.md](chapter_2/ticket-payment/CASES.md) 開始辦案。
+啟動後，打開 [CASES.md](chapter_2/ticket-payment/CASES.md) 開始辦案。
 
 ## 怎麼用這個 Lab
 

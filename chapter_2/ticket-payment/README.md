@@ -9,10 +9,10 @@
 以下指令都在 `chapter_2/ticket-payment/` 裡執行。
 
 ```bash
-python3 lab.py test      # 第一次會 build，之後約 30 秒；應該看到 10 passed
+python3 lab.py up        # 第一次會 build
 ```
 
-全部通過後，打開 [CASES.md](CASES.md) 開始辦案。
+看到 API 文件的網址後，打開 [CASES.md](CASES.md) 從暖身開始。`tests/` 裡沒有現成的測試，要自己寫。
 
 ## 常用指令
 
@@ -34,7 +34,7 @@ python3 lab.py test      # 第一次會 build，之後約 30 秒；應該看到 
 |---|---|
 | `env/` | 可重用的本機 AWS |
 | `app/` | `api.py`、`worker.py`、`resources.py`（建立／刪除資源） |
-| `tests/` | 正常回歸測試 |
+| `tests/` | 你自己寫的測試；`client.py` 是現成的 API client |
 | `tests_seeded/` | 兩個本身有問題的測試 |
 | `triage/` | 收集證據、判斷、評測 |
 | `evals/cases/` | 評測題，都是真的跑出來的失敗 |

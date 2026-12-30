@@ -35,7 +35,14 @@ def health():
 
 @app.post("/events", status_code=201)
 def create_event(body: EventIn):
-    dynamo.put_item(TableName=TABLE, Item={"pk": f"EVENT#{body.event_id}", "remaining": body.capacity})
+    try:
+        # 檢查和寫入是同一個動作：活動已存在就不寫，否則會把賣掉的票還原
+        dynamo.put_item(TableName=TABLE, Item={"pk": f"EVENT#{body.event_id}", "remaining": body.capacity},
+                        ConditionExpression="attribute_not_exists(pk)")
+    except ClientError as exc:
+        if exc.response["Error"]["Code"] == "ConditionalCheckFailedException":
+            raise HTTPException(409, "event already exists") from exc
+        raise
     return body
 
 

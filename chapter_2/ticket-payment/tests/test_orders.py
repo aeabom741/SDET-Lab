@@ -1,28 +1,33 @@
 from concurrent.futures import ThreadPoolExecutor
 
 
-def test_order_reserves_inventory(api):
-    event = api.new_event(capacity=10)
-    response = api.order(event, qty=3)
-    assert response.status_code == 201
-    assert response.json()["status"] == "PENDING"
-    assert api.remaining(event) == 7
-
-
-def test_same_idempotency_key_creates_one_order(api):
-    event = api.new_event(capacity=10)
-    first, second = api.order(event, qty=2, key=f"k-{event}"), api.order(event, qty=2, key=f"k-{event}")
-    assert first.json()["order_id"] == second.json()["order_id"]
-    assert api.remaining(event) == 8
-
-
-def test_concurrent_orders_never_oversell(api):
+def test_concurrent_buyers_cannot_oversell(api):
+    """3 張票、10 個人同時搶，只能賣出 3 張。"""
+    # Given：只有 3 張票的活動
     event = api.new_event(capacity=3)
-    with ThreadPoolExecutor(10) as pool:
-        codes = list(pool.map(lambda _: api.order(event).status_code, range(10)))
-    assert codes.count(201) == 3, f"status codes: {sorted(codes)}"
+
+    # When：10 個人同時各買 1 張（每次下單的 key 都不同，代表不同人）
+    with ThreadPoolExecutor(max_workers=10) as pool:
+        responses = list(pool.map(lambda _: api.order(event, qty=1), range(10)))
+    codes = [r.status_code for r in responses]
+
+    # Then：3 個人成功、7 個人收到售罄、剩 0 張
+    assert codes.count(201) == 3, codes
+    assert codes.count(409) == 7, codes
     assert api.remaining(event) == 0
 
 
-def test_unknown_event_is_404_not_sold_out(api):
-    assert api.order("no-such-event").status_code == 404
+def test_double_click_deducts_once(api):
+    """同一個人連點兩次購買，只能算一張訂單、扣一次庫存。"""
+    # Given：10 張票的活動
+    event = api.new_event(capacity=10)
+
+    # When：同一個人同時送出兩次（key 相同，代表同一次購買）
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        responses = list(pool.map(lambda _: api.order(event, qty=3, key=f"key-{event}"), range(2)))
+    codes = [r.status_code for r in responses]
+
+    # Then：兩次拿到同一張訂單，庫存只扣一次
+    assert codes == [201, 201]
+    assert responses[0].json()["order_id"] == responses[1].json()["order_id"]
+    assert api.remaining(event) == 7
