@@ -1,0 +1,28 @@
+[project]
+name = "payment-webhook-triage"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "anthropic>=2.25.0",
+    "boto3>=1.45.10",
+    "fastapi>=0.170.4",
+    "httpx>=0.29.0",
+    "pydantic>=2.14.4",
+    "uvicorn>=0.58.0",
+]
+
+[dependency-groups]
+dev = [
+    "moto[server]>=5.2.7",
+    "pytest>=9.2.0",
+    "pytest-json-report>=1.5.0",
+    "ruff>=0.17.8",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = ["slow: 需要等待重試的測試"]
+
+[tool.ruff]
+line-length = 120

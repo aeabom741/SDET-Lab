@@ -1,0 +1,18 @@
+{
+  "label": "flaky",
+  "case": {
+    "test": "tests_seeded/test_partner_checks.py::test_order_is_paid_after_webhook",
+    "error": "api = <tests.client.TicketClient object at 0x7f6255212710>\n\n    def test_order_is_paid_after_webhook(api):\n        order_id = api.order(api.new_event()).json()[\"order_id\"]\n        api.pay(order_id)\n        time.sleep(0.16)\n>       assert api.get_order(order_id)[\"status\"] == \"PAID\"\nE       AssertionError: assert 'PENDING' == 'PAID'\nE         \nE         - PAID\nE         + PENDING\n\ntests_seeded/test_partner_checks.py:14: AssertionError",
+    "reruns": [
+      "passed",
+      "failed",
+      "failed",
+      "failed"
+    ],
+    "logs": [
+      "{\"ts\": 1798597722.184, \"service\": \"api\", \"level\": \"INFO\", \"trace_id\": \"t-45921e8691\", \"msg\": \"order created\", \"order_id\": \"257e63e4e861\", \"qty\": 1}",
+      "{\"ts\": 1798597722.197, \"service\": \"api\", \"level\": \"INFO\", \"trace_id\": \"t-45921e8691\", \"msg\": \"webhook accepted and enqueued\", \"payment_event_id\": \"pay-3f08c4ab\", \"order_id\": \"257e63e4e861\"}",
+      "{\"ts\": 1798597722.537, \"service\": \"worker\", \"level\": \"INFO\", \"trace_id\": \"t-45921e8691\", \"msg\": \"order paid, tickets issued\", \"order_id\": \"257e63e4e861\", \"payment_event_id\": \"pay-3f08c4ab\"}"
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "label": "product_bug",
+  "case": {
+    "test": "tests/test_payments.py::test_duplicate_webhook_issues_tickets_once",
+    "error": "api = <tests.client.TicketClient object at 0x7f84051e38c0>\n\n    def test_duplicate_webhook_issues_tickets_once(api):\n        order_id = _new_order(api, qty=2)\n        for _ in range(3):\n            assert api.pay(order_id, payment_event_id=f\"pay-{order_id}\").status_code == 202\n        api.wait_paid(order_id)\n        time.sleep(1.5)  # 這裡是刻意等待：要證明後續的重複事件「沒有」再發票\n>       assert api.get_order(order_id)[\"tickets_issued\"] == 2\nE       assert 6 == 2\n\ntests/test_payments.py:25: AssertionError",
+    "reruns": [
+      "failed",
+      "failed",
+      "failed",
+      "failed"
+    ],
+    "logs": [
+      "{\"ts\": 1798597861.801, \"service\": \"api\", \"level\": \"INFO\", \"trace_id\": \"t-67c211376f\", \"msg\": \"order created\", \"order_id\": \"6f65f10930de\", \"qty\": 2}",
+      "{\"ts\": 1798597861.819, \"service\": \"api\", \"level\": \"INFO\", \"trace_id\": \"t-67c211376f\", \"msg\": \"webhook accepted and enqueued\", \"payment_event_id\": \"pay-6f65f10930de\", \"order_id\": \"6f65f10930de\"}",
+      "{\"ts\": 1798597861.831, \"service\": \"api\", \"level\": \"INFO\", \"trace_id\": \"t-67c211376f\", \"msg\": \"webhook accepted and enqueued\", \"payment_event_id\": \"pay-6f65f10930de\", \"order_id\": \"6f65f10930de\"}",
+      "{\"ts\": 1798597861.84, \"service\": \"api\", \"level\": \"INFO\", \"trace_id\": \"t-67c211376f\", \"msg\": \"webhook accepted and enqueued\", \"payment_event_id\": \"pay-6f65f10930de\", \"order_id\": \"6f65f10930de\"}",
+      "{\"ts\": 1798597862.071, \"service\": \"worker\", \"level\": \"INFO\", \"trace_id\": \"t-67c211376f\", \"msg\": \"order paid, tickets issued\", \"order_id\": \"6f65f10930de\", \"payment_event_id\": \"pay-6f65f10930de\"}",
+      "{\"ts\": 1798597862.15, \"service\": \"worker\", \"level\": \"INFO\", \"trace_id\": \"t-67c211376f\", \"msg\": \"order paid, tickets issued\", \"order_id\": \"6f65f10930de\", \"payment_event_id\": \"pay-6f65f10930de\"}",
+      "{\"ts\": 1798597862.4, \"service\": \"worker\", \"level\": \"INFO\", \"trace_id\": \"t-67c211376f\", \"msg\": \"order paid, tickets issued\", \"order_id\": \"6f65f10930de\", \"payment_event_id\": \"pay-6f65f10930de\"}"
+    ]
+  }
+}

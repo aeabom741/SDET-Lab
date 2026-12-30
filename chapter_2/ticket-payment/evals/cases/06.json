@@ -1,0 +1,28 @@
+{
+  "label": "env_issue",
+  "case": {
+    "test": "tests/test_payments.py::test_duplicate_webhook_issues_tickets_once",
+    "error": "api = <tests.client.TicketClient object at 0x7fd550373770>\n\n    def test_duplicate_webhook_issues_tickets_once(api):\n        order_id = _new_order(api, qty=2)\n        for _ in range(3):\n            assert api.pay(order_id, payment_event_id=f\"pay-{order_id}\").status_code == 202\n>       api.wait_paid(order_id)\n\ntests/test_payments.py:23: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <tests.client.TicketClient object at 0x7fd550373770>\norder_id = '8e2fdb8a2580', timeout = 6\n\n    def wait_paid(self, order_id: str, timeout: float = 6) -> dict:\n        \"\"\"非同步流程用輪詢等結果，不要用固定的 sleep。\"\"\"\n        deadline = time.monotonic() + timeout\n        while True:\n            order = self.get_order(order_id)\n            if order[\"status\"] == \"PAID\":\n                return order\n>           assert time.monotonic() < deadline, f\"order still {order['status']} after {timeout}s\"\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE           AssertionError: order still PENDING after 6s\n\ntests/client.py:44: AssertionError",
+    "reruns": [
+      "failed",
+      "failed",
+      "failed",
+      "failed"
+    ],
+    "logs": [
+      "{\"ts\": 1798597935.637, \"service\": \"api\", \"level\": \"INFO\", \"trace_id\": \"t-3ec54c5d07\", \"msg\": \"order created\", \"order_id\": \"8e2fdb8a2580\", \"qty\": 2}",
+      "{\"ts\": 1798597935.654, \"service\": \"api\", \"level\": \"INFO\", \"trace_id\": \"t-3ec54c5d07\", \"msg\": \"webhook accepted and enqueued\", \"payment_event_id\": \"pay-8e2fdb8a2580\", \"order_id\": \"8e2fdb8a2580\"}",
+      "{\"ts\": 1798597935.663, \"service\": \"api\", \"level\": \"INFO\", \"trace_id\": \"t-3ec54c5d07\", \"msg\": \"webhook accepted and enqueued\", \"payment_event_id\": \"pay-8e2fdb8a2580\", \"order_id\": \"8e2fdb8a2580\"}",
+      "{\"ts\": 1798597935.672, \"service\": \"api\", \"level\": \"INFO\", \"trace_id\": \"t-3ec54c5d07\", \"msg\": \"webhook accepted and enqueued\", \"payment_event_id\": \"pay-8e2fdb8a2580\", \"order_id\": \"8e2fdb8a2580\"}",
+      "{\"ts\": 1798597935.728, \"service\": \"worker\", \"level\": \"ERROR\", \"trace_id\": \"t-3ec54c5d07\", \"msg\": \"processing failed: NoSuchBucket: An error occurred (NoSuchBucket) when calling the PutObject operation: The specified bucket does not exist\", \"attempt\": \"1\"}",
+      "{\"ts\": 1798597935.958, \"service\": \"worker\", \"level\": \"ERROR\", \"trace_id\": \"t-3ec54c5d07\", \"msg\": \"processing failed: NoSuchBucket: An error occurred (NoSuchBucket) when calling the PutObject operation: The specified bucket does not exist\", \"attempt\": \"1\"}",
+      "{\"ts\": 1798597936.208, \"service\": \"worker\", \"level\": \"ERROR\", \"trace_id\": \"t-3ec54c5d07\", \"msg\": \"processing failed: NoSuchBucket: An error occurred (NoSuchBucket) when calling the PutObject operation: The specified bucket does not exist\", \"attempt\": \"1\"}",
+      "{\"ts\": 1798597938.372, \"service\": \"worker\", \"level\": \"ERROR\", \"trace_id\": \"t-3ec54c5d07\", \"msg\": \"processing failed: NoSuchBucket: An error occurred (NoSuchBucket) when calling the PutObject operation: The specified bucket does not exist\", \"attempt\": \"2\"}",
+      "{\"ts\": 1798597938.685, \"service\": \"worker\", \"level\": \"ERROR\", \"trace_id\": \"t-3ec54c5d07\", \"msg\": \"processing failed: NoSuchBucket: An error occurred (NoSuchBucket) when calling the PutObject operation: The specified bucket does not exist\", \"attempt\": \"2\"}",
+      "{\"ts\": 1798597938.771, \"service\": \"worker\", \"level\": \"ERROR\", \"trace_id\": \"t-3ec54c5d07\", \"msg\": \"processing failed: NoSuchBucket: An error occurred (NoSuchBucket) when calling the PutObject operation: The specified bucket does not exist\", \"attempt\": \"2\"}",
+      "{\"ts\": 1798597941.018, \"service\": \"worker\", \"level\": \"ERROR\", \"trace_id\": \"t-3ec54c5d07\", \"msg\": \"processing failed: NoSuchBucket: An error occurred (NoSuchBucket) when calling the PutObject operation: The specified bucket does not exist\", \"attempt\": \"3\"}",
+      "{\"ts\": 1798597941.193, \"service\": \"worker\", \"level\": \"ERROR\", \"trace_id\": \"t-3ec54c5d07\", \"msg\": \"processing failed: NoSuchBucket: An error occurred (NoSuchBucket) when calling the PutObject operation: The specified bucket does not exist\", \"attempt\": \"3\"}",
+      "{\"ts\": 1798597941.427, \"service\": \"worker\", \"level\": \"ERROR\", \"trace_id\": \"t-3ec54c5d07\", \"msg\": \"processing failed: NoSuchBucket: An error occurred (NoSuchBucket) when calling the PutObject operation: The specified bucket does not exist\", \"attempt\": \"3\"}"
+    ]
+  }
+}
