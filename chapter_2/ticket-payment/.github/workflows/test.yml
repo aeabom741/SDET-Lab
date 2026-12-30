@@ -1,0 +1,23 @@
+name: test
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}   # 沒設也能跑，會改用規則判斷
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 lab.py test
+      - name: 分析失敗原因
+        if: failure()
+        run: |
+          python3 lab.py triage -- --judge "$([ -n "$ANTHROPIC_API_KEY" ] && echo claude || echo rules)"
+          cat out/triage.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: test-evidence
+          path: out/

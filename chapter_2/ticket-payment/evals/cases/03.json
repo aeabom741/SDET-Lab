@@ -1,0 +1,25 @@
+{
+  "label": "product_bug",
+  "case": {
+    "test": "tests/test_orders.py::test_concurrent_orders_never_oversell",
+    "error": "api = <tests.client.TicketClient object at 0x7fd4e0ff78c0>\n\n    def test_concurrent_orders_never_oversell(api):\n        event = api.new_event(capacity=3)\n        with ThreadPoolExecutor(10) as pool:\n            codes = list(pool.map(lambda _: api.order(event).status_code, range(10)))\n>       assert codes.count(201) == 3, f\"status codes: {sorted(codes)}\"\nE       AssertionError: status codes: [201, 201, 201, 201, 201, 201, 201, 201, 201, 201]\nE       assert 10 == 3\nE        +  where 10 = <built-in method count of list object at 0x7fd4e1f62680>(201)\nE        +    where <built-in method count of list object at 0x7fd4e1f62680> = [201, 201, 201, 201, 201, 201, ...].count\n\ntests/test_orders.py:23: AssertionError",
+    "reruns": [
+      "failed",
+      "failed",
+      "failed",
+      "failed"
+    ],
+    "logs": [
+      "{\"ts\": 1798597800.311, \"service\": \"api\", \"level\": \"INFO\", \"trace_id\": \"t-90395b1c5c\", \"msg\": \"order created\", \"order_id\": \"18de7ea9a441\", \"qty\": 1}",
+      "{\"ts\": 1798597800.313, \"service\": \"api\", \"level\": \"INFO\", \"trace_id\": \"t-90395b1c5c\", \"msg\": \"order created\", \"order_id\": \"0043ecd9f4d6\", \"qty\": 1}",
+      "{\"ts\": 1798597800.323, \"service\": \"api\", \"level\": \"INFO\", \"trace_id\": \"t-90395b1c5c\", \"msg\": \"order created\", \"order_id\": \"7ec504378743\", \"qty\": 1}",
+      "{\"ts\": 1798597800.325, \"service\": \"api\", \"level\": \"INFO\", \"trace_id\": \"t-90395b1c5c\", \"msg\": \"order created\", \"order_id\": \"4eef8c4a7817\", \"qty\": 1}",
+      "{\"ts\": 1798597800.333, \"service\": \"api\", \"level\": \"INFO\", \"trace_id\": \"t-90395b1c5c\", \"msg\": \"order created\", \"order_id\": \"a727ab98c962\", \"qty\": 1}",
+      "{\"ts\": 1798597800.352, \"service\": \"api\", \"level\": \"INFO\", \"trace_id\": \"t-90395b1c5c\", \"msg\": \"order created\", \"order_id\": \"fef6300f29bb\", \"qty\": 1}",
+      "{\"ts\": 1798597800.353, \"service\": \"api\", \"level\": \"INFO\", \"trace_id\": \"t-90395b1c5c\", \"msg\": \"order created\", \"order_id\": \"322718bb7010\", \"qty\": 1}",
+      "{\"ts\": 1798597800.353, \"service\": \"api\", \"level\": \"INFO\", \"trace_id\": \"t-90395b1c5c\", \"msg\": \"order created\", \"order_id\": \"3b787e8f3d4b\", \"qty\": 1}",
+      "{\"ts\": 1798597800.358, \"service\": \"api\", \"level\": \"INFO\", \"trace_id\": \"t-90395b1c5c\", \"msg\": \"order created\", \"order_id\": \"8595e7f71b2e\", \"qty\": 1}",
+      "{\"ts\": 1798597800.371, \"service\": \"api\", \"level\": \"INFO\", \"trace_id\": \"t-90395b1c5c\", \"msg\": \"order created\", \"order_id\": \"156616063920\", \"qty\": 1}"
+    ]
+  }
+}

@@ -16,7 +16,7 @@
 
 ## 環境需求
 
-- Docker & Docker Compose（跑被測系統）
+- Docker & Docker Compose（跑被測系統；第 2 章需要 Compose 2.20 以上）
 - Python 3.11+
 - [uv](https://docs.astral.sh/uv/)（依賴與虛擬環境管理）
 
@@ -29,7 +29,7 @@ SDET-LAB/
 ├── README.md                              ← 你正在看的這份
 ├── pyproject.toml                         ← 測試框架的依賴宣告
 ├── uv.lock                                ← 鎖定精確版本，uv sync 一鍵重現
-├── pytest.ini                             ← pytest 設定（allure 輸出）
+├── pytest.ini                             ← pytest 設定（allure 輸出、預設只跑 chapter_1）
 │
 ├── api/                                   ← ★ 可重用的 API 測試框架（跨章節共用）
 │   ├── base_api.py                        ← HTTP 封裝（GET/POST/PUT + allure step）
@@ -50,11 +50,24 @@ SDET-LAB/
 │           ├── conftest.py                ← fixtures（api、reset）
 │           └── test_profile_chaos.py      ← 自動化測試
 │
-├── chapter_2/                             ← （尚未建立）
+├── chapter_2/
+│   └── ticket-payment/                    ← 情境：售票付款（API → SQS → Worker → DynamoDB / S3）
+│       ├── README.md                      ← 啟動方式與指令
+│       ├── CASES.md                       ← 案件簿，從這裡開始辦案
+│       ├── ANSWERS.md                     ← 解答（先自己試）
+│       ├── lab.py                         ← 一個指令管整個 lab
+│       ├── compose.yml
+│       ├── app/                           ← 被測系統
+│       ├── env/                           ← 可重用的本機 AWS 模擬器
+│       ├── tests/  tests_seeded/          ← 回歸測試／本身有問題的測試
+│       └── triage/  evals/                ← 失敗分析（規則或 Claude）與評測題
+│
+├── chapter_3/                             ← （尚未建立）
 └── ...
 ```
 
 > `api/` 和 `conf/` 是**跨章節共用**的測試框架,住在 repo 根目錄;每個 `chapter_N/<scenario>/` 只放被測系統 + 該情境的測試。
+> 例外是 `chapter_2/ticket-payment/`：它自帶 `pyproject.toml` 和測試 client，測試在容器裡跑，不用根目錄的框架。
 
 ## 命名規則
 
@@ -75,28 +88,31 @@ chapter_N/<scenario-name>/
     └── test_<scenario>.py     ← 自動化測試（用根目錄的 api/ 框架）
 ```
 
-測試依賴統一由根目錄的 `pyproject.toml` 管理,不寫在各情境裡。
+測試依賴統一由根目錄的 `pyproject.toml` 管理,不寫在各情境裡（`ticket-payment` 除外）。
 
 ## 學習進度
 
 | Chapter | 主題 | 情境 | 完成 |
 |---------|------|------|------|
 | 1 | Cache & DB 一致性 | `ghost-data` `cache-aside` `idempotency` | 🚧 |
-| 2 | Rate Limiter | `token-bucket` `sliding-window` `distributed-rate-limit` | ⬜ |
-| 3 | URL Shortener | `hash-collision` `redirect-301-vs-302` `expired-url-cleanup` | ⬜ |
-| 4 | Consistent Hashing | `virtual-nodes` `rebalancing` `hotspot` | ⬜ |
-| 5 | Key-Value Store | `replication` `quorum-read-write` `read-repair` | ⬜ |
-| 6 | Unique ID Generator | `snowflake` `clock-skew` | ⬜ |
-| 7 | Notification System | `queue-retry` `duplicate-delivery` `priority-queue` | ⬜ |
-| 8 | News Feed System | `fanout-on-write` `fanout-on-read` | ⬜ |
-| 9 | Chat System | `websocket-reconnect` `message-ordering` `presence` | ⬜ |
-| 10 | Autocomplete | `trie-search` `top-k` | ⬜ |
-| 11 | YouTube | `upload-interrupt` `transcode-failure` `cdn-invalidation` | ⬜ |
-| 12 | Google Drive | `sync-conflict` `chunked-upload` `version-control` | ⬜ |
+| 2 | 售票付款（Queue、並發、冪等、Webhook） | `ticket-payment` | 🚧 |
+| 3 | Rate Limiter | `token-bucket` `sliding-window` `distributed-rate-limit` | ⬜ |
+| 4 | URL Shortener | `hash-collision` `redirect-301-vs-302` `expired-url-cleanup` | ⬜ |
+| 5 | Consistent Hashing | `virtual-nodes` `rebalancing` `hotspot` | ⬜ |
+| 6 | Key-Value Store | `replication` `quorum-read-write` `read-repair` | ⬜ |
+| 7 | Unique ID Generator | `snowflake` `clock-skew` | ⬜ |
+| 8 | Notification System | `queue-retry` `duplicate-delivery` `priority-queue` | ⬜ |
+| 9 | News Feed System | `fanout-on-write` `fanout-on-read` | ⬜ |
+| 10 | Chat System | `websocket-reconnect` `message-ordering` `presence` | ⬜ |
+| 11 | Autocomplete | `trie-search` `top-k` | ⬜ |
+| 12 | YouTube | `upload-interrupt` `transcode-failure` `cdn-invalidation` | ⬜ |
+| 13 | Google Drive | `sync-conflict` `chunked-upload` `version-control` | ⬜ |
 
 > 情境數量是初估，每章讀完後自行調整
 
 ## 快速開始
+
+### Chapter 1：ghost-data
 
 ```bash
 # 1. 還原測試環境（依 uv.lock，一模一樣）
@@ -115,6 +131,15 @@ cd chapter_1/ghost-data && docker-compose down
 ```
 
 > 測試一定要**從 repo 根目錄**跑,因為 `test_*.py` 會 `from api... import`,根目錄要在 import path 上。
+
+### Chapter 2：ticket-payment
+
+```bash
+cd chapter_2/ticket-payment
+python3 lab.py test    # 啟動環境 → 跑測試 → 收集證據 → 關閉
+```
+
+全部通過後，打開 [CASES.md](chapter_2/ticket-payment/CASES.md) 開始辦案。
 
 ## 怎麼用這個 Lab
 

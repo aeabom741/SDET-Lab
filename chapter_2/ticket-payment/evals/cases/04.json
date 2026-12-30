@@ -1,0 +1,18 @@
+{
+  "label": "product_bug",
+  "case": {
+    "test": "tests/test_payments.py::test_forged_signature_is_rejected",
+    "error": "api = <tests.client.TicketClient object at 0x7fd9c16b78c0>\n\n    def test_forged_signature_is_rejected(api):\n        order_id = _new_order(api)\n>       assert api.pay(order_id, secret=\"attacker\").status_code == 401\nE       AssertionError: assert 202 == 401\nE        +  where 202 = <Response [202 Accepted]>.status_code\nE        +    where <Response [202 Accepted]> = pay('b4de7b77d9c7', secret='attacker')\nE        +      where pay = <tests.client.TicketClient object at 0x7fd9c16b78c0>.pay\n\ntests/test_payments.py:30: AssertionError",
+    "reruns": [
+      "failed",
+      "failed",
+      "failed",
+      "failed"
+    ],
+    "logs": [
+      "{\"ts\": 1798597830.021, \"service\": \"api\", \"level\": \"INFO\", \"trace_id\": \"t-ca52f702e6\", \"msg\": \"order created\", \"order_id\": \"b4de7b77d9c7\", \"qty\": 1}",
+      "{\"ts\": 1798597830.036, \"service\": \"api\", \"level\": \"INFO\", \"trace_id\": \"t-ca52f702e6\", \"msg\": \"webhook accepted and enqueued\", \"payment_event_id\": \"pay-8b085d9a\", \"order_id\": \"b4de7b77d9c7\"}",
+      "{\"ts\": 1798597830.314, \"service\": \"worker\", \"level\": \"INFO\", \"trace_id\": \"t-ca52f702e6\", \"msg\": \"order paid, tickets issued\", \"order_id\": \"b4de7b77d9c7\", \"payment_event_id\": \"pay-8b085d9a\"}"
+    ]
+  }
+}

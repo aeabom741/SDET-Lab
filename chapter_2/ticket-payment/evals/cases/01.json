@@ -1,0 +1,18 @@
+{
+  "label": "test_bug",
+  "case": {
+    "test": "tests_seeded/test_partner_checks.py::test_webhook_ack",
+    "error": "api = <tests.client.TicketClient object at 0x7f62552701a0>\n\n    def test_webhook_ack(api):\n        order_id = api.order(api.new_event()).json()[\"order_id\"]\n>       assert api.pay(order_id).status_code == 200\nE       AssertionError: assert 202 == 200\nE        +  where 202 = <Response [202 Accepted]>.status_code\nE        +    where <Response [202 Accepted]> = pay('46cfc737018b')\nE        +      where pay = <tests.client.TicketClient object at 0x7f62552701a0>.pay\n\ntests_seeded/test_partner_checks.py:7: AssertionError",
+    "reruns": [
+      "failed",
+      "failed",
+      "failed",
+      "failed"
+    ],
+    "logs": [
+      "{\"ts\": 1798597722.139, \"service\": \"api\", \"level\": \"INFO\", \"trace_id\": \"t-52f60120e6\", \"msg\": \"order created\", \"order_id\": \"46cfc737018b\", \"qty\": 1}",
+      "{\"ts\": 1798597722.157, \"service\": \"api\", \"level\": \"INFO\", \"trace_id\": \"t-52f60120e6\", \"msg\": \"webhook accepted and enqueued\", \"payment_event_id\": \"pay-e61560aa\", \"order_id\": \"46cfc737018b\"}",
+      "{\"ts\": 1798597722.442, \"service\": \"worker\", \"level\": \"INFO\", \"trace_id\": \"t-52f60120e6\", \"msg\": \"order paid, tickets issued\", \"order_id\": \"46cfc737018b\", \"payment_event_id\": \"pay-e61560aa\"}"
+    ]
+  }
+}

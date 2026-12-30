@@ -1,0 +1,13 @@
+# 可重用的本機 AWS。其他 lab 只要在自己的 compose.yml 寫：
+#   include:
+#     - path/to/env/aws.compose.yml
+services:
+  aws:
+    build: .
+    image: lab-aws-local
+    ports: ["127.0.0.1:5555:5555"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:5555/moto-api/')"]
+      interval: 1s
+      timeout: 3s
+      retries: 40

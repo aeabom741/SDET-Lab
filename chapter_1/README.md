@@ -22,7 +22,8 @@ Actor → Flask API → PostgreSQL (DB) → Redis (Cache)
 ## 快速啟動
 
 ```bash
-# 1. 啟動服務（在本情境資料夾 chapter_1/ghost-data 內）
+# 1. 啟動服務（從 repo 根目錄開始）
+cd chapter_1/ghost-data
 docker-compose up -d --build
 
 # 2. 等待 DB 初始化
@@ -72,9 +73,18 @@ cd chapter_1/ghost-data && docker-compose down
 ## 各情境測試清單
 
 ### ghost-data（幽靈數據）
-- [x] 正常更新後 DB 和 Cache 一致（`TestPositiveCase`）
-- [x] 注入 `after_db` 故障後，DB 是新資料、Cache 是舊資料（`test_ghost_data_inconsistency`）
-- [x] 幽靈數據狀態下，用戶 GET 讀到的是 Cache 的舊資料（`test_user_reads_stale_cache`）
+GET `/profile/<user_id>`
+- [x] Cache 沒資料時從 DB 讀（`test_get_profile_source_database`）
+- [x] 第二次讀取從 Cache 拿（`test_get_profile_source_cache`）
+- [x] reset 會清掉 Cache，下次讀取回到 DB（`test_reset_clears_cache`）
+- [x] 用戶不存在回 404（`test_get_profile_user_not_found`）
+
+PUT `/profile/<user_id>` 與故障注入
+- [ ] 正常更新後 DB 和 Cache 一致
+- [ ] 注入 `after_db` 故障後，DB 是新資料、Cache 是舊資料
+- [ ] 幽靈數據狀態下，用戶 GET 讀到的是 Cache 的舊資料
+
+TTL
 - [ ] TTL 過期後，Cache 自動失效，下次讀取從 DB 拿到正確資料（自癒）
 
 ### cache-aside（Cache-Aside Pattern）

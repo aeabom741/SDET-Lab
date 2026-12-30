@@ -1,0 +1,52 @@
+name: ticket-lab
+include:
+  - env/aws.compose.yml
+
+x-app: &app
+  build: .
+  image: ticket-lab-app
+  env_file: env/local.env
+  volumes: [".:/lab"]   # 改程式不用重 build，重啟即可
+
+services:
+  setup:
+    <<: *app
+    command: python -m app.resources create
+    depends_on:
+      aws: {condition: service_healthy}
+
+  api:
+    <<: *app
+    command: uvicorn app.api:app --host 0.0.0.0 --port 8000 --no-access-log
+    environment: &fault
+      FAULT: ${FAULT:-}
+      RECEIPT_BUCKET: ${RECEIPT_BUCKET:-ticket-lab-receipts}
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      setup: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 1s
+      timeout: 3s
+      retries: 40
+
+  worker:
+    <<: *app
+    command: python -m app.worker
+    environment: *fault
+    depends_on:
+      setup: {condition: service_completed_successfully}
+
+  tests:
+    <<: *app
+    profiles: [tools]
+    command: pytest -q
+
+  triage:
+    <<: *app
+    profiles: [tools]
+    env_file: []
+    command: python -m triage.run
+    environment:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      CLAUDE_MODEL: ${CLAUDE_MODEL:-claude-sonnet-5-6}
