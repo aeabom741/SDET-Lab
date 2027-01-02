@@ -6,7 +6,7 @@ def test_recreate_event_keeps_remaining(api):
     assert api.remaining(event) == 7
 
     # When：同一個活動又被建立一次
-    response = api.http.post("/events", json={"event_id": event, "capacity": 10})
+    response = api.http.post("/events", json={"event_id": event, "capacity": 10, "price": 1000})
 
     # Then：告訴對方活動已存在，而且剩餘票數不變
     assert response.status_code == 409
