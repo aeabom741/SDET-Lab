@@ -37,6 +37,20 @@ services:
     depends_on:
       setup: {condition: service_completed_successfully}
 
+  provider:   # 假的金流商：別的公司的系統，只透過 HTTP 跟我們往來
+    <<: *app
+    env_file: []
+    command: uvicorn provider.app:app --host 0.0.0.0 --port 8000 --no-access-log
+    environment:
+      WEBHOOK_SECRET: local-only-secret   # 跟 env/local.env 同一把，雙方事先約好的
+      WEBHOOK_URL: http://api:8000/webhooks/payment
+    ports: ["127.0.0.1:8002:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 1s
+      timeout: 3s
+      retries: 40
+
   tests:
     <<: *app
     profiles: [tools]

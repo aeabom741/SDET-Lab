@@ -2,10 +2,16 @@
 
 規則：先寫下猜測，再看線索，最後才看 `ANSWERS.md`。程式裡搜尋 `FAULT` 會直接爆雷，先忍住。
 
+測試要自己寫。案件 1 到 4 都照這個順序：
+
+1. 在 `tests/` 寫一個能抓到這個症狀的測試。
+2. 跑 `python3 lab.py test`，正常環境要是綠的。
+3. 加上 `--case` 再跑一次，要變紅。沒變紅，代表測試沒有真的在防這個 bug。
+
 ## 暖身：追一張正常的訂單
 
 1. `python3 lab.py up`，打開 http://127.0.0.1:8000/docs。
-2. 跑 `docker compose run --rm tests pytest -k payment_issues`。
+2. 在 `tests/` 寫第一個測試：下訂單、付款、確認有出票（`api` fixture 的方法在 `tests/client.py`），再跑 `docker compose run --rm tests pytest`。
 3. `docker compose logs api worker`，用同一個 `trace_id` 排出這張訂單經過的每一步。
 4. 自己畫出流程，再跟大綱文件的時序圖比對。
 

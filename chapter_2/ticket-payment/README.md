@@ -1,6 +1,6 @@
 # 售票付款 Lab
 
-用一個小型售票系統，一次練測試、環境、系統設計和 Claude。架構是 API → SQS → Worker → DynamoDB / S3。
+用一個小型售票系統，一次練測試、環境、系統設計和 Claude。架構是 API → SQS → Worker → DynamoDB / S3，再加一個假的金流商。流程圖和每支 API 的說明在 [API.md](API.md)。
 
 需要：Docker Compose **2.20 以上**（用到 `include:`，用 `docker compose version` 確認）和 Python 3。不用 AWS 帳號，也不用另外安裝套件。
 
@@ -9,18 +9,18 @@
 以下指令都在 `chapter_2/ticket-payment/` 裡執行。
 
 ```bash
-python3 lab.py test      # 第一次會 build，之後約 30 秒；應該看到 10 passed
+python3 lab.py up        # 第一次會 build
 ```
 
-全部通過後，打開 [CASES.md](CASES.md) 開始辦案。
+看到 API 文件的網址後，打開 [CASES.md](CASES.md) 從暖身開始。`tests/` 裡沒有現成的測試，要自己寫。
 
 ## 常用指令
 
 | 指令 | 用途 |
 |---|---|
-| `python3 lab.py up` | 啟動環境並留著，API 文件在 http://127.0.0.1:8000/docs |
+| `python3 lab.py up` | 啟動環境並留著。我們的 API 在 http://127.0.0.1:8000/docs ，假的金流商在 http://127.0.0.1:8002/docs |
 | `docker compose run --rm tests pytest -k duplicate` | 對留著的環境跑部分測試 |
-| `docker compose restart api worker` | 改完 `app/` 之後讓它生效 |
+| `docker compose restart api worker provider` | 改完 `app/` 或 `provider/` 之後讓它生效 |
 | `python3 lab.py down` | 關閉並清空 |
 | `python3 lab.py test --case f1` | 打開案件 1（f1 到 f4） |
 | `python3 lab.py triage` | 用規則分析最近一次失敗 |
@@ -34,7 +34,8 @@ python3 lab.py test      # 第一次會 build，之後約 30 秒；應該看到 
 |---|---|
 | `env/` | 可重用的本機 AWS |
 | `app/` | `api.py`、`worker.py`、`resources.py`（建立／刪除資源） |
-| `tests/` | 正常回歸測試 |
+| `provider/` | 假的金流商：收款、刷卡、送付款通知 |
+| `tests/` | 你自己寫的測試；`client.py` 是現成的 API client |
 | `tests_seeded/` | 兩個本身有問題的測試 |
 | `triage/` | 收集證據、判斷、評測 |
 | `evals/cases/` | 評測題，都是真的跑出來的失敗 |

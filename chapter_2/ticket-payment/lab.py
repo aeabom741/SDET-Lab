@@ -29,7 +29,7 @@ def compose(*args: str, case: str = "", check: bool = True, **kwargs) -> subproc
 def up(case: str = "") -> None:
     compose("down", "-v", "--remove-orphans", check=False, capture_output=True)
     compose("build", "--quiet")
-    compose("up", "-d", "--wait", "api", "worker", case=case)
+    compose("up", "-d", "--wait", "provider", "api", "worker", case=case)
 
 
 def pytest(report: str, *args: str) -> dict:
@@ -57,7 +57,7 @@ def test(case: str, args: list[str]) -> int:
                 history[result["nodeid"]].append(result["outcome"])
         (OUT / "history.json").write_text(json.dumps(history, indent=2))
     finally:
-        for service in ("api", "worker"):
+        for service in ("api", "worker", "provider"):
             with (OUT / f"{service}.log").open("w") as handle:
                 compose("logs", "--no-log-prefix", "--no-color", service, check=False, stdout=handle)
         compose("down", "-v", check=False, capture_output=True)
@@ -77,7 +77,8 @@ def main() -> int:
         return test(opts.case, extra)
     if opts.command == "up":
         up(opts.case)
-        print("API 文件：http://127.0.0.1:8000/docs\n看 log：docker compose logs -f api worker")
+        print("我們的 API：http://127.0.0.1:8000/docs\n假的金流商：http://127.0.0.1:8002/docs\n"
+              "看 log：docker compose logs -f api worker provider")
     elif opts.command == "down":
         compose("down", "-v")
     else:

@@ -1,7 +1,9 @@
 """Worker：從 SQS 取付款事件 → 寫收據到 S3 → 交易式更新訂單。
 
 SQS 標準佇列是「至少送達一次」，所以同一事件可能來很多次，處理必須冪等。
-順序也是故意的：收據先寫（同一個 key，重寫無害），最後才 commit 訂單。
+收據一筆付款一張，用 transaction_id 當檔名：同一則通知重送只會重寫同一張，
+客人刷兩次卡則是兩張，不會互相蓋掉。
+順序也是故意的：收據先寫（重寫無害），最後才 commit 訂單。
 反過來的話，commit 成功但收據失敗，重試會被去重擋掉，收據就永遠不見了。
 """
 import json
@@ -23,8 +25,17 @@ def _stop(*_):
 
 def handle(event: dict) -> str:
     order_id, trace = event["order_id"], event["trace_id"]
-    s3.put_object(Bucket=BUCKET, Key=f"receipts/{order_id}.json",
-                  Body=json.dumps({"order_id": order_id, "payment_event_id": event["payment_event_id"]}))
+    s3.put_object(Bucket=BUCKET, Key=f"receipts/{event['transaction_id']}.json",
+                  Body=json.dumps({key: event[key] for key in
+                                   ("order_id", "transaction_id", "payment_event_id", "amount")}))
+
+    # 訂單金額下單後就不會再變，所以可以先讀再比。對不上就丟錯：不出票，最後進 DLQ 等人退款、查原因
+    order = dynamo.get_item(TableName=TABLE, Key={"pk": f"ORDER#{order_id}"}, ConsistentRead=True).get("Item")
+    if not order:
+        raise ValueError(f"order not found: {order_id}")
+    if event["amount"] != order["amount"]:
+        raise ValueError(f"amount mismatch: order {order_id} expects {order['amount']}, "
+                         f"{event['transaction_id']} paid {event['amount']}")
 
     update = {"TableName": TABLE, "Key": {"pk": f"ORDER#{order_id}"},
               "UpdateExpression": "SET #s = :paid, tickets_issued = tickets_issued + qty",
@@ -47,7 +58,7 @@ def handle(event: dict) -> str:
                 return "duplicate"
             raise
     log("worker", "INFO", "order paid, tickets issued", trace, order_id=order_id,
-        payment_event_id=event["payment_event_id"])
+        payment_event_id=event["payment_event_id"], transaction_id=event["transaction_id"])
     return "paid"
 
 
